@@ -221,3 +221,5 @@ export async function GET() {
 | 2026-04-12 | Replaced remaining main-page placeholder statistics/symbol values with trade- and position-derived metrics, aligned connection info dialog payload normalization with real observability/settings data, and updated the comprehensive dev tester to support sandbox app URLs |
 | 2026-04-12 | Fixed preview startup race conditions by serializing initialization in `lib/init-app.ts`, `/api/init`, and `/api/startup/initialize`, and removed the recursive init-to-dev-preview bootstrap fetch |
 | 2026-04-12 | Changed prehistoric defaults to 1 day at `1s`, aligned missing-range loading to timeframe intervals, and expanded systemwide strategy/indication info payloads with cycles, ratios, set counts, and real-stage averages |
+
+- 2026-12-18 · Offline multi-timeframe research suite and cost checks in shared/cts-trend-breakout/ADAPTIVE.md. Trading defaults unchanged.
