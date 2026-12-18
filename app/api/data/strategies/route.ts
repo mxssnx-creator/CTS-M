@@ -2,7 +2,6 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getSession } from "@/lib/auth"
 import { StrategyEngine } from "@/lib/strategies"
 import { getActiveStrategies, getBestPerformingStrategies } from "@/lib/db-helpers"
-import { loadConnections } from "@/lib/file-storage"
 
 function average(values: number[]) {
   if (values.length === 0) return 0
@@ -75,31 +74,6 @@ async function getRealStrategies(connectionId: string): Promise<any[]> {
       return bestStrategies
     }
 
-    const connections = loadConnections()
-    const conn = connections.find((c) => c.id === connectionId)
-    if (conn) {
-      const strategyEngine = new StrategyEngine()
-      const mockPseudoPositions = Array.from({ length: 120 }, (_, i) => ({
-        id: `pseudo-${connectionId}-${i}`,
-        connection_id: connectionId,
-        symbol: i % 2 === 0 ? "BTCUSDT" : "ETHUSDT",
-        indication_type: "direction" as const,
-        takeprofit_factor: 8 + (i % 5),
-        stoploss_ratio: 0.8 + (i % 4) * 0.1,
-        trailing_enabled: i % 3 === 0,
-        trail_start: 0.3,
-        trail_stop: 0.1,
-        entry_price: 45000 + i * 10,
-        current_price: 45050 + i * 12,
-        profit_factor: 0.9 + (i % 9) * 0.1,
-        position_cost: 0.001,
-        status: "active" as const,
-        created_at: new Date(Date.now() - i * 3600000).toISOString(),
-        updated_at: new Date().toISOString(),
-      }))
-      return strategyEngine.generateAllStrategies(mockPseudoPositions, 1.0, false, 50)
-    }
-
     return []
   } catch (error) {
     console.error(`[v0] Failed to get real strategies for ${connectionId}:`, error)
@@ -143,17 +117,12 @@ export async function GET(request: NextRequest) {
         current_price: 45000 + Math.random() * 5000,
         profit_factor: (Math.random() - 0.3) * 2,
         position_cost: 0.001,
-        status: "active" as const,
+        status: "closed" as const,
         created_at: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
         updated_at: new Date().toISOString(),
       }))
 
-      strategies = strategyEngine.generateAllStrategies(
-        mockPseudoPositions,
-        1.0, // default blockAdjustmentRatio
-        false, // blockAutoDisableEnabled
-        50, // blockAutoDisableComparisonWindow
-      )
+      strategies = strategyEngine.demoStrategies(mockPseudoPositions)
     } else {
       // Fetch real strategies from trading engine via Redis
       strategies = await getRealStrategies(connectionId)
